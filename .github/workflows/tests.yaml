@@ -1,0 +1,52 @@
+# Verify the package whenever code is pushed or proposed for review.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+# Grant read access to the repository.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Verify the minimum toolchain and the latest stable release.
+    name: Rust ${{ matrix.rust }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rust: ['1.99.0', 'stable']
+
+    steps:
+      # Fetch the proposed package.
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      # Install Rust and its formatting and linting tools.
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
+          components: rustfmt, clippy
+
+      # Run the behavior tests against Laravel's HTTP client.
+      - name: Run tests
+        run: cargo test --all-targets
+
+      # Compile the documentation examples.
+      - name: Run documentation tests
+        run: cargo test --doc
+
+      # Enforce standard Rust formatting.
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      # Reject compiler and Clippy warnings.
+      - name: Check linting
+        run: cargo clippy --all-targets -- -D warnings
+
+      # Verify the publishable crate and its metadata.
+      - name: Verify package
+        run: cargo package

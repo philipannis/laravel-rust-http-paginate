@@ -1,0 +1,35 @@
+# Declare the package and its supported Rust toolchain.
+[package]
+name = "laravel-rust-http-paginate"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Add paginate() to Laravel for Rust's HTTP client. Consume paginated APIs lazily while keeping your existing request configuration."
+authors = ["Philip Annis"]
+license = "MIT"
+repository = "https://github.com/philipannis/laravel-rust-http-paginate"
+homepage = "https://github.com/philipannis/laravel-rust-http-paginate"
+readme = "README.md"
+keywords = ["laravel", "http-client", "api", "pagination", "cursor"]
+categories = ["web-programming::http-client"]
+include = ["src/**/*.rs", "tests/**/*.rs", "README.md", "LICENSE"]
+
+# Expose Laravel HTTP Paginate in code.
+[lib]
+name = "laravel_http_paginate"
+
+# Use Laravel's client and the standard asynchronous stream ecosystem.
+[dependencies]
+async-stream = "0.3"
+futures-core = "0.3"
+http = "1"
+laravel = { package = "laravel-rust", version = "0.4", default-features = false }
+percent-encoding = "2"
+regex = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+url = "2"
+
+# Consume streams and exercise Laravel's scoped HTTP fakes in tests.
+[dev-dependencies]
+futures-util = "0.3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util"] }

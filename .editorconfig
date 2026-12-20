@@ -1,0 +1,19 @@
+# Keep this package's formatting independent of parent directories.
+root = true
+
+# Use Rust's four-space indentation and consistent UTF-8 text files.
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+# Use two-space indentation for the package's YAML workflow configuration.
+[*.{yaml,yml}]
+indent_size = 2
+
+# Preserve intentional Markdown line breaks that use trailing spaces.
+[*.md]
+trim_trailing_whitespace = false
