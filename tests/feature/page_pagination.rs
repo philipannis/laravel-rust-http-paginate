@@ -241,3 +241,38 @@ async fn base_url_and_url_parameters_are_preserved() {
         })
         .await;
 }
+
+/// Confirm wildcard paths retrieve items from named JSON objects.
+#[tokio::test]
+async fn nested_wildcards_retain_associative_items() {
+    // Enter an isolated Laravel application scope.
+    app()
+        .scope(async || {
+            // Return named members inside a JSON array.
+            let http = fake().with(
+                "*",
+                client::sequence()
+                    .push(json!({"groups":[{"members":{"a":{"id":1},"b":{"id":2}}}]}))
+                    .push(json!({"groups":[{"members":{"c":{"id":3}}}]}))
+                    .push(json!({"groups":[]})),
+            );
+            let users = client::get(API_URL)
+                .paginate(PaginationOptions::default().items("groups.*.members.*.id"))
+                .unwrap();
+
+            // Retain every selected member before the terminal array.
+            assert_eq!(
+                users.iter().try_collect::<Vec<Value>>().await.unwrap(),
+                vec![json!(1), json!(2), json!(3)]
+            );
+            assert_urls(
+                &http,
+                &[
+                    "https://api.example.test/users?page=1",
+                    "https://api.example.test/users?page=2",
+                    "https://api.example.test/users?page=3",
+                ],
+            );
+        })
+        .await;
+}

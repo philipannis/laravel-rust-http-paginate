@@ -8,8 +8,18 @@ pub(crate) fn items(document: &Value, path: &str) -> Option<Vec<Value>> {
     // Split the item path into keys.
     let segments: Vec<_> = path.split('.').collect();
 
-    // Require a JSON array.
-    match data_get(document, &segments, false)? {
+    // Require an array using the original JSON container types.
+    let Value::Array(items) = data_get(document, &segments, false)? else {
+        return None;
+    };
+
+    // Ordinary paths select the same values in both decoding modes.
+    if !segments.contains(&"*") {
+        return Some(items);
+    }
+
+    // Read wildcard items with associative object traversal enabled.
+    match data_get(document, &segments, true)? {
         Value::Array(items) => Some(items),
         _ => None,
     }
@@ -116,6 +126,13 @@ mod tests {
         );
         assert_eq!(items(&document, "nested.{first}"), Some(vec![json!(5)]));
         assert_eq!(items(&document, r"\*"), Some(vec![json!(4)]));
+
+        // Read associative values after validating nested wildcard paths.
+        let named = json!({"groups":[{"members":{"a":{"id":1},"b":{"id":2}}}]});
+        assert_eq!(
+            items(&named, "groups.*.members.*.id"),
+            Some(vec![json!(1), json!(2)])
+        );
 
         // Reject object item structures while allowing scalar continuation metadata.
         assert_eq!(items(&document, "invalid"), None);

@@ -211,7 +211,7 @@ The package's `LazyCollection` stores the request settings. Each call to `iter()
 
 ## Responses and failures
 
-Each response must have a successful 2xx status and contain valid JSON. The selected `items` path must resolve to a **JSON array**, even on the final page. Individual items retain the JSON types exposed by Laravel's `Response::json()`.
+Each response must have a successful 2xx status and contain valid JSON. The selected `items` path must resolve to a **JSON array**, even on the final page. Individual items retain the JSON types exposed by Laravel's `Response::json()`. JSON decoding uses the same default recursion limit of 128 as Laravel's response decoder.
 
 ```rust
 // Extract items from the API's results array.
@@ -223,7 +223,7 @@ let products = client::get("https://api.example.com/products")
     .paginate(PaginationOptions::default().items("response.data.items"))?;
 ```
 
-Missing or null item paths, scalar values, and JSON objects in place of item arrays return `Error::InvalidItems`. Invalid JSON, including an empty HTTP 204 response body, returns `Error::InvalidJson`. An empty items array ends numbered pagination. Cursor and link strategies continue when the response supplies a valid next cursor or link.
+Dot-notation wildcard paths can select values across nested item arrays and named objects. Missing or null item paths, scalar values, and JSON objects in place of item arrays return `Error::InvalidItems`. Invalid JSON, including an empty HTTP 204 response body, returns `Error::InvalidJson`. An empty items array ends numbered pagination. Cursor and link strategies continue when the response supplies a valid next cursor or link.
 
 HTTP 4xx and 5xx responses retain Laravel's `client::Error::Status` inside `Error::Request`. Connection failures retain Laravel's `client::Error::Connection`. `Error::response()` exposes the response associated with a status failure. An unfollowed redirect or other non-successful status outside the HTTP error ranges returns `Error::UnsuccessfulStatus`.
 
@@ -286,7 +286,7 @@ let products = api.paginate(
 
 ### Query defaults
 
-Use `PaginationOptions::query_parameters()` or `PaginationOptions::query()` to set filters that should apply to every page when the API omits them.
+Use `PaginationOptions::query_parameters()` or `PaginationOptions::query()` to set filters that should apply to every page when the API omits them. Structured defaults use name-value pairs. Nested filters can use bracketed parameter names or a raw query string.
 
 ```rust
 // Apply default filters while allowing links to override them.
