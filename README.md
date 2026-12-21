@@ -4,7 +4,7 @@
 ![Laravel Rust](https://img.shields.io/badge/Laravel%20Rust-0.4-FF2D20?style=flat-square)
 [![License](https://img.shields.io/badge/license-MIT-334155?style=flat-square)](LICENSE)
 
-Add `paginate()` to Laravel for Rust's HTTP client to read paginated APIs through a lazy collection of asynchronous streams. Choose numbered pages, cursors, JSON next links, or HTTP Link headers using request options. Your existing authentication, headers, hooks, timeouts, and retries apply to every page.
+Add `paginate()` to Laravel for Rust's HTTP client to read paginated APIs through Laravel's asynchronous streams. Choose numbered pages, cursors, JSON next links, or HTTP Link headers using request options. Your existing authentication, headers, hooks, timeouts, and retries apply to every page.
 
 Requests run as you consume the stream. Items arrive in their original order, and pagination stops when you stop consuming it.
 
@@ -27,14 +27,14 @@ Requests run as you consume the stream. Items arrive in their original order, an
 
 ```bash
 cargo add laravel-rust-http-paginate@1.0.0
-cargo add futures-util serde_json
+cargo add serde_json
 ```
 
 Bring the `Paginate` extension trait into scope and call `paginate()` after configuring the GET request.
 
 ```rust
 // Import the required client and types.
-use futures_util::TryStreamExt;
+use laravel::stream::TryStreamExt;
 use laravel::http::client;
 use laravel_http_paginate::{Paginate, PaginationOptions};
 
@@ -185,7 +185,7 @@ Use the stream's `take()` method to limit the number of items.
 
 ```rust
 // Import the required client and types.
-use futures_util::{StreamExt, TryStreamExt};
+use laravel::stream::{StreamExt, TryStreamExt};
 use serde_json::Value;
 
 // Creating the collection sends no requests.
@@ -205,9 +205,9 @@ let first_ten: Vec<Value> = products.iter().take(10).try_collect().await?;
 
 Pages are fetched one at a time. Items are returned in their original order as `serde_json::Value` values. Use `enumerate()` for continuous zero-based item indices. The package retains the current page in memory and tracks cursor or URL values to detect repeated pages.
 
-Breaking a loop, dropping the stream, or using `take()` stops additional page requests. A fetched page is still downloaded in full. Standard asynchronous stream methods such as `map_ok()` and `try_next()` are available through `futures-util`. Methods such as `try_collect()` collect the returned items in memory.
+Breaking a loop, dropping the stream, or using `take()` stops additional page requests. A fetched page is still downloaded in full. Standard asynchronous stream methods such as `map_ok()` and `try_next()` are available through `laravel::stream`. Methods such as `try_collect()` collect the returned items in memory.
 
-Each call to `iter()` starts an independent stream from the initial URL. Consuming the same collection again sends new requests. The collection can be cloned and shared across independent application tasks.
+The package's `LazyCollection` stores the request settings. Each call to `iter()` returns Laravel's `BoxStream` and starts an independent traversal from the initial URL. Consuming the same collection again sends new requests. The collection can be cloned and shared across independent application tasks.
 
 ## Responses and failures
 
@@ -314,7 +314,7 @@ Laravel's `client::fake()` and ordinary HTTP assertions work with pagination. Co
 
 ```rust
 // Import the required client and types.
-use futures_util::TryStreamExt;
+use laravel::stream::TryStreamExt;
 use laravel::http::client;
 use laravel_http_paginate::{Paginate, PaginationOptions};
 use serde_json::{Value, json};

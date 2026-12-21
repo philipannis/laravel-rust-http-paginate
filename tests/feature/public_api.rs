@@ -1,8 +1,8 @@
 //! Verify the public client extensions and argument validation.
 
 // Import the client, pagination API, and test helpers.
-use futures_util::TryStreamExt;
 use laravel::http::client::{self, Client};
+use laravel::stream::{BoxStream, TryStreamExt};
 use laravel_http_paginate::{Error, LazyCollection, Paginate, PaginateClient, PaginationOptions};
 use serde_json::{Value, json};
 
@@ -20,7 +20,7 @@ async fn client_helper_returns_a_lazy_collection() {
             let users: LazyCollection = client::get(API_URL)
                 .paginate(PaginationOptions::default())
                 .unwrap();
-            let _items = users.iter();
+            let _items: BoxStream<'static, laravel_http_paginate::Result<Value>> = users.iter();
 
             // Confirm collection and stream creation send no requests.
             http.assert_nothing_sent();

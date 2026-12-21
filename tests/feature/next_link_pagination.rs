@@ -1,7 +1,7 @@
 //! Verify JSON next links, relative references, and cycle detection.
 
 // Import the client, pagination API, and test helpers.
-use futures_util::TryStreamExt;
+use laravel::stream::TryStreamExt;
 use laravel::{
     http::client::{self, Client},
     time::ToSpan,

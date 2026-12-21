@@ -3,7 +3,7 @@
 //! Select numbered pages, cursors, JSON next links, or HTTP Link headers.
 //!
 //! ```no_run
-//! use futures_util::TryStreamExt;
+//! use laravel::stream::TryStreamExt;
 //! use laravel::http::client;
 //! use laravel_http_paginate::{Paginate, PaginationOptions};
 //!

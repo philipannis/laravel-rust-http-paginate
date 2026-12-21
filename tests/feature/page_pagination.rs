@@ -1,8 +1,8 @@
 //! Verify numbered pages and query parameter replacement.
 
 // Import the client, pagination API, and test helpers.
-use futures_util::TryStreamExt;
 use laravel::http::client;
+use laravel::stream::TryStreamExt;
 use laravel_http_paginate::{Paginate, PaginationOptions};
 use serde_json::{Value, json};
 

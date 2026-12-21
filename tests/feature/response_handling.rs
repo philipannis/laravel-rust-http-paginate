@@ -1,8 +1,8 @@
 //! Verify HTTP errors, JSON validation, and response item types.
 
 // Import the client, pagination API, and test helpers.
-use futures_util::TryStreamExt;
 use laravel::http::client::{self, Error as ClientError};
+use laravel::stream::TryStreamExt;
 use laravel_http_paginate::{Error, Paginate, PaginationOptions};
 use serde_json::json;
 

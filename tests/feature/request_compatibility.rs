@@ -7,7 +7,7 @@ use std::sync::{
 };
 
 // Import Laravel's client and the pagination API.
-use futures_util::TryStreamExt;
+use laravel::stream::TryStreamExt;
 use laravel::{
     http::client::{self, Client, Error as ClientError},
     time::ToSpan,

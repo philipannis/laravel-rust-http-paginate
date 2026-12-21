@@ -1,8 +1,8 @@
 //! Verify page limits and unrestricted traversal.
 
 // Import the client, pagination API, and test helpers.
-use futures_util::TryStreamExt;
 use laravel::http::client;
+use laravel::stream::TryStreamExt;
 use laravel_http_paginate::{Error, Paginate, PaginationOptions};
 use serde_json::{Value, json};
 

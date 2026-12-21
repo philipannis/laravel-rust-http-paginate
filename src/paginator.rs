@@ -2,11 +2,10 @@
 
 // Import the stream, client, and pagination types.
 use std::collections::HashSet;
-use std::pin::Pin;
 
 // Import the native stream and HTTP client types.
-use futures_core::Stream;
 use laravel::http::client::{PendingRequest, Response};
+use laravel::stream::{BoxStream, try_stream};
 use serde_json::Value;
 use url::Url;
 
@@ -15,9 +14,9 @@ use crate::options::{Settings, Strategy};
 use crate::{Error, Result, is_blank, json, link, query};
 
 /// A lazy stream of individual API items and terminal errors.
-pub type PaginationStream = Pin<Box<dyn Stream<Item = Result<Value>> + Send>>;
+pub type PaginationStream = BoxStream<'static, Result<Value>>;
 
-/// A reusable lazy collection of ordered API items.
+/// A reusable source of lazy Laravel streams.
 #[derive(Clone)]
 #[must_use = "pagination sends requests when its stream is consumed"]
 pub struct LazyCollection {
@@ -63,7 +62,7 @@ impl LazyCollection {
         let collection = self.clone();
 
         // Fetch pages as their items are needed.
-        Box::pin(async_stream::try_stream! {
+        Box::pin(try_stream! {
             // Initialize the traversal state.
             let mut url = collection.url;
             let settings = collection.settings;

@@ -1,8 +1,8 @@
 //! Verify lazy execution, early stopping, and independent traversals.
 
 // Import the client, pagination API, and test helpers.
-use futures_util::{StreamExt, TryStreamExt};
 use laravel::http::client;
+use laravel::stream::{StreamExt, TryStreamExt};
 use laravel_http_paginate::{Paginate, PaginationOptions};
 use serde_json::{Value, json};
 
